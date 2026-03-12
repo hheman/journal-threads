@@ -75,7 +75,7 @@ export function PostFeed() {
         </p>
         <button
           onClick={handleCreateFirstPost}
-          className="mt-1 px-5 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors shadow-sm"
+          className="mt-1 px-4 py-1.5 bg-foreground text-background rounded text-sm font-medium hover:opacity-80 transition-opacity"
         >
           Start writing
         </button>
@@ -108,7 +108,7 @@ export function PostFeed() {
             dispatch({ type: "SET_SEARCH_QUERY", query: "" });
             dispatch({ type: "CLEAR_ACTIVE_TAGS" });
           }}
-          className="flex items-center gap-1 text-sm text-primary hover:underline"
+          className="flex items-center gap-1 text-sm text-foreground hover:underline"
         >
           <X size={14} /> Clear filters
         </button>
@@ -120,10 +120,10 @@ export function PostFeed() {
     <div className="flex flex-col flex-1 overflow-hidden">
       {/* ── Active filter pills ── */}
       {(state.activeTags.length > 0 || state.searchQuery) && (
-        <div className="flex items-center gap-2 px-5 py-2 border-b border-border/50 bg-muted/30 flex-wrap">
+        <div className="flex items-center gap-2 px-5 py-2 border-b border-border flex-wrap">
           <span className="text-xs text-muted-foreground">Filtered by:</span>
           {state.searchQuery && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs bg-primary/10 text-primary border border-primary/20">
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs bg-accent text-foreground border border-border">
               "{state.searchQuery}"
               <button
                 onClick={() =>
@@ -150,13 +150,12 @@ export function PostFeed() {
       <div ref={feedRef} className="flex-1 overflow-y-auto px-5 py-5">
         {groups.map(({ date, posts }) => (
           <div key={date.toISOString()}>
-            {/* Date separator */}
-            <div className="flex items-center gap-3 mb-3 mt-2">
-              <div className="flex-1 h-px bg-border" />
-              <span className="text-xs text-muted-foreground font-medium px-1 select-none">
+            {/* Date label */}
+            <div className="mb-3 mt-4 first:mt-0">
+              <span className="text-xs text-muted-foreground select-none">
                 {format(date, "EEEE, MMMM d, yyyy")}
               </span>
-              <div className="flex-1 h-px bg-border" />
+              <div className="mt-1.5 h-px bg-border" />
             </div>
             {posts.map((post) => (
               <PostCard
@@ -179,7 +178,7 @@ export function PostFeed() {
             onClick={() =>
               dispatch({ type: "CREATE_POST", threadId: state.activeThreadId })
             }
-            className="w-full mt-1 py-3 border-2 border-dashed border-border rounded-xl text-sm text-muted-foreground hover:border-primary/50 hover:text-primary transition-all"
+            className="w-full mt-1 py-2.5 border border-dashed border-border rounded text-sm text-muted-foreground hover:border-foreground/30 hover:text-foreground transition-all"
           >
             + New post
           </button>

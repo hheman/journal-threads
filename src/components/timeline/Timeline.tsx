@@ -72,7 +72,7 @@ function PostDots({ count }: { count: number }) {
       {Array.from({ length: dots }).map((_, i) => (
         <span
           key={i}
-          className="w-1.5 h-1.5 rounded-full bg-primary/60 inline-block"
+          className="w-1.5 h-1.5 rounded-full bg-foreground/30 inline-block"
         />
       ))}
       {count > 5 && (
@@ -112,7 +112,7 @@ export function Timeline() {
   if (allThreadPosts.length === 0) {
     return (
       <aside className="w-44 border-l border-border bg-sidebar flex flex-col overflow-hidden">
-        <div className="px-3 py-3 border-b border-border/50 flex items-center gap-2">
+        <div className="px-3 py-3 border-b border-border flex items-center gap-2">
           <CalendarDays size={14} className="text-muted-foreground" />
           <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
             Timeline
@@ -129,7 +129,7 @@ export function Timeline() {
 
   return (
     <aside className="w-44 border-l border-border bg-sidebar flex flex-col overflow-hidden select-none">
-      <div className="px-3 py-3 border-b border-border/50 flex items-center gap-2 shrink-0">
+      <div className="px-3 py-3 border-b border-border flex items-center gap-2 shrink-0">
         <CalendarDays size={14} className="text-muted-foreground" />
         <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
           Timeline
@@ -154,10 +154,10 @@ export function Timeline() {
               <button
                 onClick={() => toggle(month.key)}
                 className={[
-                  "w-full flex items-center justify-between px-3 py-1.5 text-xs font-medium rounded-md mx-1 transition-colors",
+                  "w-full flex items-center justify-between px-3 py-1.5 text-xs rounded transition-colors",
                   isCurrent
-                    ? "text-primary hover:bg-primary/5"
-                    : "text-foreground hover:bg-muted",
+                    ? "text-foreground font-medium hover:bg-accent"
+                    : "text-muted-foreground hover:bg-accent",
                 ].join(" ")}
                 style={{ width: "calc(100% - 8px)" }}
               >

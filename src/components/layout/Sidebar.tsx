@@ -26,7 +26,7 @@ function useTheme() {
   return { dark, toggle };
 }
 
-export function Sidebar() {
+export function Sidebar({ onClose }: { onClose?: () => void }) {
   const { state, dispatch, allTags } = useApp();
   const { dark, toggle: toggleTheme } = useTheme();
   const [newThreadName, setNewThreadName] = useState("");
@@ -66,10 +66,10 @@ export function Sidebar() {
   return (
     <aside className="w-60 border-r border-border bg-sidebar flex flex-col overflow-hidden shrink-0">
       {/* ── Brand ── */}
-      <div className="px-4 py-4 border-b border-border/50 flex items-center justify-between">
+      <div className="px-4 py-4 border-b border-border flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center">
-            <PenSquare size={14} className="text-primary-foreground" />
+          <div className="w-6 h-6 rounded bg-foreground flex items-center justify-center">
+            <PenSquare size={13} className="text-background" />
           </div>
           <span className="font-semibold text-sm text-foreground">Threads</span>
         </div>
@@ -100,14 +100,15 @@ export function Sidebar() {
               <div
                 key={thread.id}
                 className={[
-                  "group flex items-center gap-2 px-2 py-1.5 rounded-lg transition-colors cursor-pointer",
+                  "group flex items-center gap-2 px-2 py-1.5 rounded transition-colors cursor-pointer",
                   isActive
-                    ? "bg-primary/10 text-primary"
-                    : "text-foreground hover:bg-muted",
+                    ? "bg-accent text-foreground font-medium"
+                    : "text-foreground hover:bg-accent",
                 ].join(" ")}
-                onClick={() =>
-                  dispatch({ type: "SET_ACTIVE_THREAD", id: thread.id })
-                }
+                onClick={() => {
+                  dispatch({ type: "SET_ACTIVE_THREAD", id: thread.id });
+                  onClose?.();
+                }}
               >
                 <BookOpen size={13} className="shrink-0 opacity-70" />
 
@@ -122,7 +123,7 @@ export function Sidebar() {
                     }}
                     onBlur={() => handleFinishRename(thread.id)}
                     onClick={(e) => e.stopPropagation()}
-                    className="flex-1 text-sm bg-transparent outline-none border-b border-primary"
+                    className="flex-1 text-sm bg-transparent outline-none border-b border-border"
                   />
                 ) : (
                   <span
@@ -176,30 +177,33 @@ export function Sidebar() {
                 if (!newThreadName.trim()) setCreatingThread(false);
               }}
               placeholder="Thread name…"
-              className="flex-1 text-sm bg-background border border-border rounded-md px-2 py-1 outline-none focus:ring-1 focus:ring-ring"
+              className="flex-1 text-sm bg-background border border-border rounded px-2 py-1 outline-none focus:ring-1 focus:ring-ring"
             />
           </div>
         ) : (
           <button
             onClick={() => setCreatingThread(true)}
-            className="mt-1.5 w-full flex items-center gap-1.5 px-2 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-muted rounded-lg transition-colors"
+            className="mt-1.5 w-full flex items-center gap-1.5 px-2 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-accent rounded transition-colors"
           >
             <Plus size={12} /> New thread
           </button>
         )}
       </div>
 
-      <div className="mx-3 my-2 h-px bg-border/60" />
+      <div className="mx-3 my-2 h-px bg-border" />
 
       {/* ── Bookmarks ── */}
       <div className="px-3">
         <button
-          onClick={() => dispatch({ type: "SET_VIEW", view: "bookmarks" })}
+          onClick={() => {
+            dispatch({ type: "SET_VIEW", view: "bookmarks" });
+            onClose?.();
+          }}
           className={[
-            "w-full flex items-center gap-2 px-2 py-1.5 rounded-lg transition-colors",
+            "w-full flex items-center gap-2 px-2 py-1.5 rounded transition-colors",
             state.activeView === "bookmarks"
-              ? "bg-amber-50 text-amber-600 dark:bg-amber-950/30 dark:text-amber-400"
-              : "text-foreground hover:bg-muted",
+              ? "bg-accent text-foreground font-medium"
+              : "text-foreground hover:bg-accent",
           ].join(" ")}
         >
           <BookmarkCheck size={13} className="shrink-0 opacity-70" />
@@ -212,9 +216,7 @@ export function Sidebar() {
         </button>
       </div>
 
-      <div className="mx-3 my-2 h-px bg-border/60" />
-
-      {/* ── Tags ── */}
+      <div className="mx-3 my-2 h-px bg-border" />
       <div className="px-3 flex-1 overflow-y-auto min-h-0">
         <button
           onClick={() => setTagsExpanded((v) => !v)}
@@ -261,7 +263,7 @@ export function Sidebar() {
       </div>
 
       {/* ── Footer ── */}
-      <div className="px-4 py-2 border-t border-border/50">
+      <div className="px-4 py-2 border-t border-border">
         <p className="text-[10px] text-muted-foreground/40 text-center">
           {state.posts.length} post{state.posts.length !== 1 ? "s" : ""} total
         </p>

@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { useCreateBlockNote } from "@blocknote/react";
-import { BlockNoteView } from "@blocknote/mantine";
+import {
+  useCreateBlockNote,
+  SuggestionMenuController,
+  getDefaultReactSlashMenuItems,
+} from "@blocknote/react";
+import { BlockNoteView } from "@blocknote/shadcn";
 import "@blocknote/core/fonts/inter.css";
-import "@blocknote/mantine/style.css";
+import "@blocknote/shadcn/style.css";
+import { Tag } from "lucide-react";
 
 interface BlockNotePostEditorProps {
   initialContent: unknown[];
@@ -10,6 +15,7 @@ interface BlockNotePostEditorProps {
   onChange: (content: unknown[]) => void;
   onSplitPost: () => void;
   onFocused?: () => void;
+  onEditTags?: () => void;
 }
 
 function isBlockEmpty(block: { content?: unknown[] }): boolean {
@@ -48,12 +54,14 @@ export function BlockNotePostEditor({
   onChange,
   onSplitPost,
   onFocused,
+  onEditTags,
 }: BlockNotePostEditorProps) {
   const dark = useDarkMode();
   const editor = useCreateBlockNote({
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     initialContent:
-      (initialContent?.length ?? 0) > 0 ? (initialContent as any) : undefined,
+      (initialContent?.length ?? 0) > 0
+        ? (initialContent as unknown as any[])
+        : undefined,
   });
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -61,9 +69,11 @@ export function BlockNotePostEditor({
   const onSplitRef = useRef(onSplitPost);
   const onChangeRef = useRef(onChange);
   const onFocusedRef = useRef(onFocused);
+  const onEditTagsRef = useRef(onEditTags);
   onSplitRef.current = onSplitPost;
   onChangeRef.current = onChange;
   onFocusedRef.current = onFocused;
+  onEditTagsRef.current = onEditTags;
 
   // Auto-focus when this post is newly created
   useEffect(() => {
@@ -82,6 +92,16 @@ export function BlockNotePostEditor({
     if (!el) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Cmd+Enter (Mac) / Ctrl+Enter (Win/Linux) → always split into a new post
+      if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !e.shiftKey) {
+        e.preventDefault();
+        e.stopPropagation();
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        onChangeRef.current(editor.document as any[]);
+        onSplitRef.current();
+        return;
+      }
+
       if (e.key !== "Enter" || e.shiftKey || e.ctrlKey || e.metaKey) return;
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -125,7 +145,35 @@ export function BlockNotePostEditor({
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         onChange={() => onChangeRef.current(editor.document as any[])}
         theme={dark ? "dark" : "light"}
-      />
+        slashMenu={false}
+      >
+        <SuggestionMenuController
+          triggerCharacter="/"
+          getItems={async (query) => {
+            const defaults = getDefaultReactSlashMenuItems(editor);
+            const tagItem = {
+              title: "Tag",
+              subtext: "Edit tags for this post",
+              onItemClick: () => {
+                onEditTagsRef.current?.();
+              },
+              group: "Actions",
+              icon: <Tag size={18} />,
+              aliases: ["tag", "tags"],
+            };
+            const allItems = [...defaults, tagItem];
+            if (!query) return allItems;
+            const q = query.toLowerCase();
+            return allItems.filter(
+              (item) =>
+                item.title.toLowerCase().includes(q) ||
+                (item.aliases ?? []).some((a: string) =>
+                  a.toLowerCase().includes(q),
+                ),
+            );
+          }}
+        />
+      </BlockNoteView>
     </div>
   );
 }
